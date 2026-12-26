@@ -408,7 +408,7 @@ html[data-theme="light"] .word:is(.amber, .green) + .on-word { fill: var(--cp-te
   .phases li { min-height: 0; }
   .phases li + li::before { content: none; }
 }
-/* Page chrome, the same in all five tutorials. Solid rose means "do this"; an outline or a raised tab means "selected". */
+/* Page chrome, the same in all six tutorials. Solid rose means "do this"; an outline or a raised tab means "selected". */
 html { --edge: color-mix(in srgb, var(--cp-text) 13%, var(--cp-surface)); --track: color-mix(in srgb, var(--cp-text) 7%, transparent); --lift: 0 0 2px rgba(0, 0, 0, .12), 0 1px 2px rgba(0, 0, 0, .14); }
 html[data-theme] body { background-image: none; }
 :focus-visible { outline-width: 2px; outline-offset: 2px; }
@@ -465,7 +465,7 @@ summary:hover::after { border-color: var(--cp-accent); }
 .lab output { border-radius: 0 6px 6px 0; }
 footer { margin-top: 8px; }
 
-@media (max-width: 1240px) {
+@media (max-width: 1340px) {
   .series { gap: 18px; }
   .series a:not([aria-current]) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
@@ -476,7 +476,7 @@ footer { margin-top: 8px; }
 }
 @media (max-width: 620px) {
   header .mast { flex-wrap: wrap; gap: 0 12px; padding-top: 8px; }
-  .series { order: 3; width: 100%; height: 38px; margin: 0; gap: 26px; }
+  .series { order: 3; width: 100%; height: 38px; margin: 0; gap: 14px; }
   .series a { min-width: 24px; justify-content: center; }
 }
 @media (pointer: coarse) {
@@ -504,6 +504,7 @@ footer { margin-top: 8px; }
       <a href="https://chermesant.github.io/AC_Tutorials_3_ThinkingModels/"><b>3</b> <span>Thinking agents</span></a>
       <a href="https://chermesant.github.io/AC_Tutorials_4_ModelTraining/"><b>4</b> <span>Model training</span></a>
       <a href="#top" aria-current="page"><b>5</b> <span>Multimodal models</span></a>
+      <a href="https://chermesant.github.io/AC_Tutorial_6_DecisionModels/"><b>6</b> <span>Decision models</span></a>
     </nav>
     <button class="plain" id="expand">Expand all</button>
   </div>
@@ -586,7 +587,7 @@ footer { margin-top: 8px; }
     <div class="formula"><math display="block" aria-label="p i j equals e to the u i dot v j over tau, divided by the sum over k of e to the u i dot v k over tau"><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><msup><mi>e</mi><mrow><msub><mi>u</mi><mi>i</mi></msub><mo>·</mo><msub><mi>v</mi><mi>j</mi></msub><mo>/</mo><mi>τ</mi></mrow></msup><mrow><munder><mo>∑</mo><mi>k</mi></munder><msup><mi>e</mi><mrow><msub><mi>u</mi><mi>i</mi></msub><mo>·</mo><msub><mi>v</mi><mi>k</mi></msub><mo>/</mo><mi>τ</mi></mrow></msup></mrow></mfrac></math></div>
     <p>The <dfn>temperature</dfn> <i>τ</i> (“tau”) sets how sharp the choice is. The right answer for picture <i>i</i> is caption <i>i</i>, so the loss is the cross-entropy from <a href="https://chermesant.github.io/AC_Tutorials_4_ModelTraining/#pretraining" target="_blank" rel="noopener">Tutorial&nbsp;4</a>, −ln <i>p</i><sub><i>ii</i></sub>. We do the same for each caption, choosing among the pictures, and take the average. Learning by comparing right pairs with wrong ones is called <dfn>contrastive learning</dfn>.</p>
     <p>Press <strong>Play</strong>. At first the arrows point anywhere, and the table is a muddle. Each step of gradient descent pulls the matching arrows together and pushes the rest apart, until the diagonal of the table lights up. Click a row to see how one picture chooses its caption.</p>
-    <p>Nobody told the model what a train is. It only learned which words go with which pictures. Yet we can now give it a new photo and a list of captions, and the best match tells us what the photo shows. This is <dfn>zero-shot classification</dfn>: sorting pictures into classes that it was never trained to name.</p>
+    <p>Nobody told the model what a train is. It only learned which words go with which pictures. Yet we can now give it a new photo and a list of captions, and the best match tells us what the photo shows. This is <dfn>zero-shot classification</dfn>: sorting pictures into classes that it was never trained to name. <a href="https://chermesant.github.io/AC_Tutorial_6_DecisionModels/#flexible" target="_blank" rel="noopener">Tutorial&nbsp;6</a> takes this idea further.</p>
     <p class="note">To keep the arrows on a flat page, our vectors have two dimensions and we adjust them directly. In CLIP they have hundreds, and training adjusts the encoders that produce them.</p>
     <p>Matching is useful, but we’d like to ask any question and get an answer in words. <a href="#seeing">Can we connect these eyes to a decoder?</a></p>
   </div>
@@ -609,9 +610,9 @@ footer { margin-top: 8px; }
 <div class="lesson">
   <div class="prose">
     <p>“Is Mill Road flooded?” Cover the water in the photo with your hand and ask again. A good answer should depend on what you can see.</p>
-    <p>We have an encoder that understands pictures and a decoder that understands text. Their vectors have different sizes and meanings, so we put a small adapter between them, the <dfn>projector</dfn>. It turns each patch vector into one that the decoder can read. Then we simply place the image tokens in front of the question:</p>
+    <p>We have an encoder that understands pictures and a decoder that understands text. Their vectors have different sizes and meanings, so we put a small adapter between them, the <dfn>projector</dfn>. It turns each patch vector into one that the decoder can read. Then we simply place these image tokens, <i>h</i><sub>1</sub> to <i>h</i><sub><i>N</i></sub>, in front of the tokens of the question, <i>t</i><sub>1</sub> to <i>t</i><sub><i>M</i></sub>:</p>
     <div class="formula"><math display="block" aria-label="Input equals image token 1 to image token N, then text token 1 to text token M"><mo stretchy="false">[</mo><msub><mi>h</mi><mn>1</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>h</mi><mi>N</mi></msub><mo>,</mo><mspace width=".3em"/><msub><mi>t</mi><mn>1</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>t</mi><mi>M</mi></msub><mo stretchy="false">]</mo></math></div>
-    <p>The decoder predicts the next token as usual, and it can’t help noticing that some of its context is a picture. Such a model is often called a <dfn>vision-language model</dfn>. LLaVA was built this way. Its authors first trained the projector alone, then fine-tuned it together with the decoder on questions and answers about pictures <a class="cite" href="#ref-llava">(Liu et al., 2023)</a>. That’s the <a href="https://chermesant.github.io/AC_Tutorials_4_ModelTraining/#tuning" target="_blank" rel="noopener">supervised fine-tuning</a> of Tutorial&nbsp;4 again.</p>
+    <p>The decoder predicts the next token as usual, only now part of its context is a picture. Such a model is often called a <dfn>vision-language model</dfn>. LLaVA was built this way. Its authors first trained the projector alone, then fine-tuned it together with the decoder on questions and answers about pictures <a class="cite" href="#ref-llava">(Liu et al., 2023)</a>. That’s the <a href="https://chermesant.github.io/AC_Tutorials_4_ModelTraining/#tuning" target="_blank" rel="noopener">supervised fine-tuning</a> of Tutorial&nbsp;4 again.</p>
     <p>Choose a question and see where the decoder looks. The word “flooded” draws on the water and the sign, and “raining” draws on the sky. As always, softmax makes the Attention weights add up to 100%.</p>
     <p>Now drag across the photo to cover some patches. Cover the water, and the sign still gives it away. Cover the sign too, and the answer flips to “No”. The model doesn’t tell us that it can’t see. It falls back on what’s most common in its training text, where most roads aren’t flooded. An answer that sounds confident but has nothing behind it is a <dfn>hallucination</dfn>, and it’s a good reason to ask a model what in the picture supports its answer.</p>
     <p class="note">We wrote the patch features, the queries and the starting guesses by hand. The Attention weights and probabilities are calculated from them.</p>
@@ -660,12 +661,12 @@ footer { margin-top: 8px; }
     <p>Look at a cloud for long enough and you’ll see a face in it. Suppose you could then nudge the cloud a little toward that face, look again, and repeat.</p>
     <p>That’s roughly how a <dfn>diffusion model</dfn> makes a picture <a class="cite" href="#ref-ddpm">(Ho et al., 2020)</a>. Training runs the other way. We take a clean picture <i>x</i><sub>0</sub> and mix it with random noise <i>ε</i> (“epsilon”):</p>
     <div class="formula"><math display="block" aria-label="x equals a times x 0 plus s times epsilon"><mi>x</mi><mo>=</mo><mi>a</mi><mspace width=".1em"/><msub><mi>x</mi><mn>0</mn></msub><mo>+</mo><mi>s</mi><mspace width=".1em"/><mi>ε</mi></math></div>
-    <p>With a large <i>a</i> and a small <i>s</i> we can still see the picture, and the other way round it’s almost pure noise. The model sees the mixture and has to recover what’s underneath. The answer is known, because we made the mixture ourselves, so this is self-supervised learning once more, with a squared-error loss.</p>
+    <p>The numbers <i>a</i> and <i>s</i> set how much picture and how much noise go into the mixture. With a large <i>a</i> and a small <i>s</i> we can still see the picture, and the other way around it’s almost pure noise. The model sees the mixture and has to recover what’s underneath. The answer is known, because we made the mixture ourselves, so this is <a href="https://chermesant.github.io/AC_Tutorials_4_ModelTraining/#pretraining" target="_blank" rel="noopener">self-supervised learning</a> once more, with a squared-error loss.</p>
     <p>To create a picture, we start from pure noise. The model guesses the clean picture, we move part of the way toward its guess, and then we ask again with a little less noise. Press <strong>Play</strong>. The first guess is a blur, an average of everything it might be. As the noise clears, one possibility pulls ahead, and the guess turns sharp. Press <strong>New noise</strong> for a different start, and you may get a different picture.</p>
     <p>Words can steer the process. Choose <strong>A train</strong> as the prompt. In a real model, the prompt’s tokens reach the denoiser through cross-Attention, and to save work the whole process often runs on a compressed version of the picture <a class="cite" href="#ref-latent">(Rombach et al., 2022)</a>.</p>
     <p>There’s another way, closer to what we already know. An encoder can replace each piece of a picture with an entry from a fixed codebook, much like a word from a vocabulary. A decoder can then write a picture as it writes a sentence, one token after another. Chameleon mixes text and image tokens freely in a single sequence <a class="cite" href="#ref-chameleon">(Chameleon Team, 2024)</a>.</p>
     <p class="note">With only four training pictures, the best possible guess can be calculated exactly, and that’s what we do here, so the model can only reproduce those four. A real one is a neural network trained on a huge number of pictures, and it can combine what it has learned into new ones.</p>
-    <p>Words, pictures and sounds are all things we can send to the model. <a href="#clicking">What if we send it our screen?</a></p>
+    <p>The model can now see, hear and draw. Our train ticket, though, is on a website. <a href="#clicking">What if we send it our screen?</a></p>
   </div>
   <div class="lab">
     <h3>Find a picture in the noise</h3>
@@ -792,7 +793,7 @@ footer { margin-top: 8px; }
       <li><strong><em>Small errors add up, so plan for them.</em></strong> Check each step, limit what the model can do, and ask before anything that can’t be undone (<a href="#trust">section&nbsp;8</a>).</li>
     </ul>
     <p>Looking back over the series, <a href="https://chermesant.github.io/AC_Tutorials_1_Attention/" target="_blank" rel="noopener">Tutorial&nbsp;1</a> let tokens share information, <a href="https://chermesant.github.io/AC_Tutorials_2_EncodersDecoders/" target="_blank" rel="noopener">Tutorial&nbsp;2</a> built encoders and decoders, <a href="https://chermesant.github.io/AC_Tutorials_3_ThinkingModels/" target="_blank" rel="noopener">Tutorial&nbsp;3</a> added thinking and tools, and <a href="https://chermesant.github.io/AC_Tutorials_4_ModelTraining/" target="_blank" rel="noopener">Tutorial&nbsp;4</a> showed where the weights come from. Here we needed all four, and hardly anything else.</p>
-    <p>It’s 08:59. We’re on platform 2 with a ticket for the 09:05, and one minute to spare.</p>
+    <p>It’s 08:59. We’re on platform 2 with a ticket for the 09:05, and one minute to spare. All goes well until we get off and leave our umbrella behind. Which desk at the station should we write to? The answer is a choice from a short list, and in <a href="https://chermesant.github.io/AC_Tutorial_6_DecisionModels/" target="_blank" rel="noopener">Tutorial&nbsp;6: Classifiers and Decision Models</a>, we’ll see how a model can choose without writing a word.</p>
   </div>
   <div class="lab">
     <div class="spread"><strong id="progress"></strong><button class="plain" id="restart">Start over</button></div>
