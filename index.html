@@ -332,16 +332,18 @@ th, td { overflow-wrap: break-word; }
 .edge { fill: none; stroke-width: 3; }
 .hub { fill: var(--cp-text); }
 :is(.ray, .edge).blue { stroke: var(--role-fact); }
-:is(.ray, .edge).amber { stroke: var(--role-error-fill); }
-:is(.ray, .edge).green { stroke: var(--role-good); }
+:is(.ray, .edge).amber { stroke: var(--pair-amber); }
+:is(.ray, .edge).green { stroke: var(--pair-green); }
 :is(.ray, .edge).rose { stroke: var(--cp-accent); }
 .word { stroke: var(--cp-surface); stroke-width: 1.5; }
 :is(.word, .tip).blue { fill: var(--role-fact); }
-:is(.word, .tip).amber { fill: var(--role-error-fill); }
-:is(.word, .tip).green { fill: var(--role-good); }
+:is(.word, .tip).amber { fill: var(--pair-amber); }
+:is(.word, .tip).green { fill: var(--pair-green); }
 :is(.word, .tip).rose { fill: var(--cp-accent); }
 .on-word { fill: var(--cp-surface); font-weight: 700; font-size: 13px; }
-html[data-theme="light"] .word:is(.amber, .green) + .on-word { fill: var(--cp-text); }
+/* Deeper than the usual amber and green, so white words are easy to read on them. */
+:is(#space, #scores) { --pair-amber: var(--cp-warning); --pair-green: var(--cp-success); }
+html[data-theme="light"] :is(#space, #scores) { --pair-amber: color-mix(in srgb, color-mix(in srgb, var(--cp-warning) 62%, var(--cp-danger)) 84%, var(--cp-text)); --pair-green: color-mix(in srgb, var(--cp-success) 78%, var(--cp-text)); }
 /* Looking at a picture */
 .hidden-patch { fill: var(--cp-border-strong); stroke: var(--cp-surface); }
 .looked { fill: none; stroke: var(--cp-accent); }
@@ -1317,8 +1319,9 @@ const tiny = [['cat', 'amber'], ['apple', 'rose'], ['tree', 'green'], ['boat', '
 
 /* 02. Contrastive learning, with vectors of two numbers. */
 {
-  const n = 4, heat = .15, rate = .16, last = 60;
-  const first = {u: [2.4, .1, 4.8, 1.4], v: [1.1, 2.7, 4.6, 1.9]};
+  const n = 4, heat = .2, rate = .16, last = 60;
+  /* Every pair starts far apart. A pair that starts close, with no rival nearby, has almost no loss and would never move. */
+  const first = {u: [1.8, 2.9, 6.1, 4.8], v: [4.4, 5.1, 2.2, .8]};
   let u, v, step, row = 0, frame = {};
   const turn = angle => (angle % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
   function measure() {
